@@ -322,20 +322,25 @@
           </span>
         </button>
 
-        <input id="noteInput" class="small-input" type="text" placeholder="선택 메모 입력 후 버튼 누르기" autocomplete="off" />
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px">
+          <input id="noteInput" class="small-input" type="text" placeholder="선택 메모 입력 후 버튼 누르기" autocomplete="off" />
+          <button id="timeOnlyBtn" type="button" class="action-btn sync-btn">시간만 추가</button>
+        </div>
         <div class="small-help">메모 없이 버튼만 눌러도 `[00:00:00]` 형식으로 추가됩니다.</div>
       </div>
     </section>
 
     <section class="card">
       <div class="section" style="border-top: 0;">
-        <div class="label">기록 결과</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="label">기록 결과</div>
+          <button id="shareBtn" type="button" class="action-btn sync-btn">공유하기</button>
+        </div>
         <textarea id="resultOutput" spellcheck="false" placeholder="[00:00:00]&#10;[00:00:12] 오프닝&#10;[00:03:24] 리액션"></textarea>
 
         <div class="action-grid">
           <button id="kakaoBtn" type="button" class="action-btn" style="background:#fee500;color:#191919">카톡 나에게 보내기</button>
           <button id="copyBtn" type="button" class="action-btn copy-btn">전체 복사</button>
-          <button id="shareBtn" type="button" class="action-btn sync-btn">내보내기 · 공유</button>
           <button id="deleteLastBtn" type="button" class="action-btn last-delete-btn">마지막 줄 삭제</button>
           <button id="clearNoteBtn" type="button" class="action-btn clear-note-btn">메모칸 비우기</button>
           <button id="resetBtn" type="button" class="action-btn reset-btn">전체 초기화</button>
@@ -608,18 +613,22 @@
         return "메모 시작 시간: " + state.memoStartedAtText + "\n\n" + body;
       }
 
-      function stampCurrentTime() {
+      function stampCurrentTime(timeOnly = false) {
         if (!state.liveMode || !state.broadStartEpochMs) {
           setFeedback("먼저 라이브 연동을 해주세요", "error", 2000);
           return;
         }
 
         var currentTime = formatTime(getElapsedSeconds());
-        var note = elements.noteInput.value.trim();
+        var note = timeOnly === true ? "" : elements.noteInput.value.trim();
         var line = note ? "[" + currentTime + "] " + note : "[" + currentTime + "]";
 
         ensureMemoStartedAt();
         appendLine(line);
+        if (timeOnly === true) {
+          setFeedback("시간만 추가했습니다", "success");
+          return;
+        }
         elements.noteInput.value = "";
         state.noteText = "";
         saveState();
@@ -745,6 +754,9 @@
 
         elements.syncBtn.addEventListener("click", startLiveTracking);
         elements.stampBtn.addEventListener("click", stampCurrentTime);
+        var timeOnlyBtn = document.getElementById("timeOnlyBtn");
+        timeOnlyBtn.addEventListener("pointerdown", function (event) { event.preventDefault(); });
+        timeOnlyBtn.addEventListener("click", function () { stampCurrentTime(true); });
         elements.copyBtn.addEventListener("click", copyAll);
         document.getElementById("kakaoBtn").addEventListener("click", sendToMyKakao);
         document.getElementById("shareBtn").addEventListener("click", shareAll);
