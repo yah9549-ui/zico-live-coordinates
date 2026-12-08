@@ -513,12 +513,19 @@
         timeOnlyBtn.addEventListener("pointerdown", function (event) { event.preventDefault(); });
         timeOnlyBtn.addEventListener("click", function () { addMemoWithTimestamp(true); });
         document.getElementById("shareBtn").addEventListener("click", async function () {
-          if (!elements.memoOutput.value.trim()) return setStatus("공유할 좌표가 없습니다", "error");
+          var text = elements.memoOutput.value.trim();
+          if (!text) return setStatus("공유할 좌표가 없습니다", "error");
           if (navigator.share) {
-            try { await navigator.share({text: buildExportText()}); return; }
+            try { await navigator.share({text: text}); return; }
             catch (error) { if (error.name === "AbortError") return; }
           }
-          await copyAll();
+          try {
+            await navigator.clipboard.writeText(text);
+            setStatus("메모를 복사했습니다. 대화방에 붙여넣으세요.", "success");
+          } catch {
+            elements.memoOutput.select();
+            setStatus("선택된 메모를 복사해 주세요.", "info");
+          }
         });
         elements.copyBtn.addEventListener("click", copyAll);
         elements.downloadBtn.addEventListener("click", downloadTxt);
