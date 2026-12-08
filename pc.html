@@ -141,11 +141,17 @@
         <div class="helper">방송중일 때만 실제 방송 시작 시각을 기준으로 자동 증가합니다.</div>
         <div style="margin-top:16px;">
           <label class="label" for="quickMemoInput">빠른 메모 입력</label>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px">
           <input id="quickMemoInput" class="quick-input" type="text" placeholder="메모 입력 후 Enter를 누르면 [00:00:00] 메모 형식으로 바로 추가됩니다" autocomplete="off" />
+          <button id="timeOnlyBtn" type="button" class="btn-primary">시간만 추가</button>
+        </div>
         </div>
       </section>
       <section class="card">
-        <div class="preview-header">기록 결과</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="preview-header">기록 결과</div>
+          <button id="shareBtn" type="button" class="btn-success">공유하기</button>
+        </div>
         <textarea id="memoOutput" spellcheck="false" placeholder="여기에 좌표 메모가 누적됩니다.&#10;예: [00:12:34] 오프닝 멘트"></textarea>
         <div class="button-row" style="margin-top: 14px;">
           <button id="stampBtn" type="button" class="btn-primary">현재 시간 + 메모 추가</button>
@@ -403,15 +409,19 @@
         elements.memoOutput.scrollTop = elements.memoOutput.scrollHeight;
         updateMemoState();
       }
-      function addMemoWithTimestamp() {
+      function addMemoWithTimestamp(timeOnly = false) {
         if (!state.liveMode || !state.liveBroadStartEpochMs) {
           setStatus("현재 방송중이 아닙니다", "error", 2000);
           return;
         }
-        var memo = elements.quickMemoInput.value.trim();
+        var memo = timeOnly === true ? "" : elements.quickMemoInput.value.trim();
         var timeText = formatTime(getLiveElapsedSeconds());
         var line = memo ? "[" + timeText + "] " + memo : "[" + timeText + "]";
         appendLine(line);
+        if (timeOnly === true) {
+          setStatus("시간만 추가했습니다", "success");
+          return;
+        }
         elements.quickMemoInput.value = "";
         elements.quickMemoInput.focus();
         saveState();
@@ -499,6 +509,17 @@
           }
         });
         elements.stampBtn.addEventListener("click", addMemoWithTimestamp);
+        var timeOnlyBtn = document.getElementById("timeOnlyBtn");
+        timeOnlyBtn.addEventListener("pointerdown", function (event) { event.preventDefault(); });
+        timeOnlyBtn.addEventListener("click", function () { addMemoWithTimestamp(true); });
+        document.getElementById("shareBtn").addEventListener("click", async function () {
+          if (!elements.memoOutput.value.trim()) return setStatus("공유할 좌표가 없습니다", "error");
+          if (navigator.share) {
+            try { await navigator.share({text: buildExportText()}); return; }
+            catch (error) { if (error.name === "AbortError") return; }
+          }
+          await copyAll();
+        });
         elements.copyBtn.addEventListener("click", copyAll);
         elements.downloadBtn.addEventListener("click", downloadTxt);
         elements.deleteLastBtn.addEventListener("click", deleteLastLine);
