@@ -515,6 +515,7 @@
         document.getElementById("shareBtn").addEventListener("click", async function () {
           var text = elements.memoOutput.value.trim();
           if (!text) return setStatus("공유할 좌표가 없습니다", "error");
+          if (state.manualTitle.trim()) text = state.manualTitle.trim() + "\n\n" + text;
           if (navigator.share) {
             try { await navigator.share({text: text}); return; }
             catch (error) { if (error.name === "AbortError") return; }
