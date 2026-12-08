@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>커맨더지코 방송 좌표 3.0</title>
+  <style>
+    :root {
+      --bg: #111214;
+      --panel: #1a1d21;
+      --panel-2: #232831;
+      --field: #2b313a;
+      --field-focus: #353d49;
+      --line: #3a4250;
+      --text: #f5f7fb;
+      --muted: #99a3b3;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --ghost: #4b5563;
+      --ghost-hover: #374151;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    body { min-height: 100vh; padding: 28px 18px 40px; }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0) 120px), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .header { padding: 28px 28px 18px; border-bottom: 1px solid var(--line); }
+    .title { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+    .subtitle { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    .content { padding: 24px 28px 28px; display: grid; gap: 18px; }
+    .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .row, .button-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="text"] {
+      width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--field); color: var(--text); padding: 0 14px; font-size: 16px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); background: var(--field-focus); }
+    input::placeholder { color: #7d8796; }
+    .id-input { flex: 1 1 260px; }
+    .timer-display {
+      min-width: 210px; padding: 10px 14px; border-radius: 12px; background: #15191e;
+      border: 1px solid var(--line); font-size: 34px; font-weight: 800; letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums; text-align: center; color: #dbeafe;
+    }
+    .quick-input { height: 58px; font-size: 18px; font-weight: 600; }
+    .helper { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 8px; }
+    .live-status-box {
+      display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line);
+      border-radius: 14px; background: rgba(255, 255, 255, 0.03); margin-top: 12px;
+    }
+    .live-status-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+    }
+    .pill-live { background: rgba(22, 163, 74, 0.18); color: #86efac; }
+    .pill-idle { background: rgba(220, 38, 38, 0.18); color: #fca5a5; }
+    textarea {
+      width: 100%; min-height: 360px; resize: vertical; border: 1px solid var(--line); border-radius: 14px;
+      background: #171b20; color: var(--text); padding: 16px; font-size: 15px; line-height: 1.6; outline: none;
+    }
+    textarea:focus { border-color: var(--primary); }
+    button {
+      height: 46px; border: 1px solid transparent; border-radius: 12px; padding: 0 16px;
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; background: var(--ghost);
+    }
+    button:hover { background: var(--ghost-hover); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid rgba(37, 99, 235, 0.5); outline-offset: 2px;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.05); }
+    .status { min-height: 22px; color: var(--muted); font-size: 14px; }
+    .status.success { color: #86efac; }
+    .status.error { color: #fca5a5; }
+    .status.info { color: #93c5fd; }
+    .preview-header { margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">커맨더지코 방송 좌표 3.0</h1>
+      <a href="./mobile.html" style="color:#9ddcff">모바일판 열기</a>
+      <div class="subtitle">SOOP 라이브 방송 시간 자동 추적 메모 도구</div>
+    </div>
+    <div class="content">
+      <section class="card">
+        <label class="label" for="liveBjidInput">SOOP BJ 아이디</label>
+        <div class="row">
+          <input id="liveBjidInput" class="id-input" type="text" value="no3miggi" autocomplete="off" />
+          <button id="syncLiveBtn" type="button" class="btn-accent">라이브 연동</button>
+        </div>
+        <div class="live-status-box">
+          <div class="live-status-line">
+            <span id="modePill" class="pill pill-idle">방송중 아님</span>
+            <span id="liveUserText">BJ: 커맨더지코 (no3miggi)</span>
+          </div>
+          <div class="live-status-line"><span id="liveStatusText">현재 방송중이 아닙니다</span></div>
+          <div class="live-status-line"><span id="liveStartText">방송 시작 시각: -</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <label class="label" for="manualTitleInput">방송 제목 (라이브 연동 시 자동 입력)</label>
+        <input id="manualTitleInput" type="text" placeholder="라이브 연동을 누르거나 제목을 입력하세요" autocomplete="off" />
+        <div class="helper">파일 하나 구조라 실시간 방송 제목 자동 감지는 제한이 있어, 제목은 직접 입력하는 방식으로 둡니다.</div>
+      </section>
+      <section class="card">
+        <label class="label">실시간 방송 경과시간</label>
+        <div class="row">
+          <div id="timerDisplay" class="timer-display">00:00:00</div>
+        </div>
+        <div class="helper">방송중일 때만 실제 방송 시작 시각을 기준으로 자동 증가합니다.</div>
+        <div style="margin-top:16px;">
+          <label class="label" for="quickMemoInput">빠른 메모 입력</label>
+          <input id="quickMemoInput" class="quick-input" type="text" placeholder="메모 입력 후 Enter를 누르면 [00:00:00] 메모 형식으로 바로 추가됩니다" autocomplete="off" />
+        </div>
+      </section>
+      <section class="card">
+        <div class="preview-header">기록 결과</div>
+        <textarea id="memoOutput" spellcheck="false" placeholder="여기에 좌표 메모가 누적됩니다.&#10;예: [00:12:34] 오프닝 멘트"></textarea>
+        <div class="button-row" style="margin-top: 14px;">
+          <button id="stampBtn" type="button" class="btn-primary">현재 시간 + 메모 추가</button>
+          <button id="copyBtn" type="button" class="btn-success">전체 복사</button>
+          <button id="downloadBtn" type="button" class="btn-success">TXT 저장</button>
+          <button id="deleteLastBtn" type="button" class="btn-danger">마지막 줄 삭제</button>
+          <button id="clearMemoBtn" type="button" class="btn-ghost">입력창 비우기</button>
+          <button id="clearAllBtn" type="button" class="btn-danger">전체 초기화</button>
+        </div>
+        <div id="statusText" class="status"></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var STORAGE_KEY = "commander-zico-live-memo-v6";
+      var LIVE_API_URL = "https://sch.sooplive.co.kr/api.php?m=liveSearch&v=3.0";
+      var titleSession = "";
+      var lastAutoTitle = "";
+      var requestSequence = 0;
+      var JSONP_CALLBACK_NAME = "__soopStationJsonpCallback";
+      var LIVE_MAX_ELAPSED_SECONDS = 86400;
+      var elements = {
+        liveBjidInput: document.getElementById("liveBjidInput"),
+        syncLiveBtn: document.getElementById("syncLiveBtn"),
+        modePill: document.getElementById("modePill"),
+        liveUserText: document.getElementById("liveUserText"),
+        liveStatusText: document.getElementById("liveStatusText"),
+        liveStartText: document.getElementById("liveStartText"),
+        manualTitleInput: document.getElementById("manualTitleInput"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        quickMemoInput: document.getElementById("quickMemoInput"),
+        memoOutput: document.getElementById("memoOutput"),
+        stampBtn: document.getElementById("stampBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        deleteLastBtn: document.getElementById("deleteLastBtn"),
+        clearMemoBtn: document.getElementById("clearMemoBtn"),
+        clearAllBtn: document.getElementById("clearAllBtn"),
+        statusText: document.getElementById("statusText")
+      };
+      var state = {
+        memoText: "",
+        liveBjid: "no3miggi",
+        liveMode: false,
+        liveUserNick: "커맨더지코",
+        liveBroadStartText: "",
+        liveBroadStartEpochMs: null,
+        manualTitle: "",
+        livePollingIntervalId: null,
+        jsonpScriptId: null,
+        uiTimerIntervalId: null
+      };
+      function pad2(value) { return String(value).padStart(2, "0"); }
+      function formatTime(seconds) {
+        var safe = Math.max(0, Math.floor(seconds || 0));
+        var hh = Math.floor(safe / 3600);
+        var mm = Math.floor((safe % 3600) / 60);
+        var ss = safe % 60;
+        return pad2(hh) + ":" + pad2(mm) + ":" + pad2(ss);
+      }
+      function parseKstDateTime(text) {
+        if (!text) return null;
+        var match = text.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+        if (!match) return null;
+        return Date.parse(match[1] + "-" + match[2] + "-" + match[3] + "T" + match[4] + ":" + match[5] + ":" + match[6] + "+09:00");
+      }
+      function formatKoreanDateTime(text) {
+        var epoch = parseKstDateTime(text);
+        if (!epoch) return "-";
+        var date = new Date(epoch);
+        return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) + " " + pad2(date.getHours()) + ":" + pad2(date.getMinutes()) + ":" + pad2(date.getSeconds());
+      }
+      function getLiveElapsedSeconds() {
+        if (!state.liveMode || !state.liveBroadStartEpochMs) return 0;
+        return Math.max(0, Math.floor((Date.now() - state.liveBroadStartEpochMs) / 1000));
+      }
+      function isLikelyLive(startEpoch) {
+        if (!startEpoch) return false;
+        var elapsed = Math.floor((Date.now() - startEpoch) / 1000);
+        return elapsed >= 0 && elapsed <= LIVE_MAX_ELAPSED_SECONDS;
+      }
+      function updateTimerDisplay() {
+        elements.timerDisplay.textContent = formatTime(getLiveElapsedSeconds());
+      }
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          memoText: state.memoText,
+          liveBjid: state.liveBjid,
+          liveMode: state.liveMode,
+          liveUserNick: state.liveUserNick,
+          liveBroadStartText: state.liveBroadStartText,
+          liveBroadStartEpochMs: state.liveBroadStartEpochMs,
+          manualTitle: state.manualTitle
+        }));
+      }
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          state.memoText = typeof saved.memoText === "string" ? saved.memoText : "";
+          state.liveBjid = typeof saved.liveBjid === "string" && saved.liveBjid.trim() ? saved.liveBjid : "no3miggi";
+          state.liveMode = Boolean(saved.liveMode);
+          state.liveUserNick = typeof saved.liveUserNick === "string" && saved.liveUserNick.trim() ? saved.liveUserNick : "커맨더지코";
+          state.liveBroadStartText = typeof saved.liveBroadStartText === "string" ? saved.liveBroadStartText : "";
+          state.liveBroadStartEpochMs = Number.isFinite(saved.liveBroadStartEpochMs) ? saved.liveBroadStartEpochMs : null;
+          state.manualTitle = typeof saved.manualTitle === "string" ? saved.manualTitle : "";
+        } catch (error) {
+          console.error("저장 데이터 로드 실패:", error);
+        }
+      }
+      function syncFieldsFromState() {
+        elements.liveBjidInput.value = state.liveBjid;
+        elements.manualTitleInput.value = state.manualTitle;
+        elements.memoOutput.value = state.memoText;
+        renderLiveStatus();
+        updateTimerDisplay();
+      }
+      function setStatus(message, type, duration) {
+        type = type || "info";
+        duration = duration === undefined ? 1500 : duration;
+        elements.statusText.textContent = message;
+        elements.statusText.className = "status " + type;
+        clearTimeout(setStatus.timerId);
+        if (duration > 0) {
+          setStatus.timerId = setTimeout(function () {
+            elements.statusText.textContent = "";
+            elements.statusText.className = "status";
+          }, duration);
+        }
+      }
+      function renderLiveStatus() {
+        if (state.liveMode && state.liveBroadStartEpochMs) {
+          elements.modePill.textContent = "방송중";
+          elements.modePill.className = "pill pill-live";
+          elements.liveStatusText.textContent = "현재 방송 시간을 자동 추적 중입니다.";
+        } else {
+          elements.modePill.textContent = "방송중 아님";
+          elements.modePill.className = "pill pill-idle";
+          elements.liveStatusText.textContent = "현재 방송중이 아닙니다";
+        }
+        elements.liveUserText.textContent = "BJ: " + (state.liveUserNick || "-") + " (" + (state.liveBjid || "-") + ")";
+        elements.liveStartText.textContent = "방송 시작 시각: " + (state.liveBroadStartText ? formatKoreanDateTime(state.liveBroadStartText) : "-");
+      }
+      function updateInputsState() {
+        state.liveBjid = elements.liveBjidInput.value.trim() || "no3miggi";
+        state.manualTitle = elements.manualTitleInput.value.trim();
+        saveState();
+      }
+      function updateMemoState() {
+        state.memoText = elements.memoOutput.value;
+        saveState();
+      }
+      function selectAllOnFocus(input) {
+        input.addEventListener("focus", function () { input.select(); });
+        input.addEventListener("click", function () { input.select(); });
+      }
+      function cleanupJsonpScript() {
+        if (!state.jsonpScriptId) return;
+        var oldScript = document.getElementById(state.jsonpScriptId);
+        if (oldScript) oldScript.remove();
+        state.jsonpScriptId = null;
+      }
+      function stopLivePolling() {
+        if (state.livePollingIntervalId !== null) {
+          clearInterval(state.livePollingIntervalId);
+          state.livePollingIntervalId = null;
+        }
+      }
+      function resetOfflineState() {
+        state.liveMode = false;
+        state.liveBroadStartText = "";
+        state.liveBroadStartEpochMs = null;
+      }
+      function handleLiveStationResponse(payload, forceTitle) {
+        if (!payload || String(payload.RESULT) !== "1" || !Array.isArray(payload.REAL_BROAD)) {
+          resetOfflineState();
+          renderLiveStatus();
+          updateTimerDisplay();
+          saveState();
+          setStatus("라이브 상태를 읽지 못했습니다", "error");
+          return;
+        }
+        var data = payload.REAL_BROAD.find(function (row) {
+          return row && String(row.user_id).toLowerCase() === state.liveBjid.toLowerCase();
+        }) || {};
+        var startText = typeof data.broad_start === "string" ? data.broad_start : "";
+        var startEpoch = parseKstDateTime(startText);
+        state.liveUserNick = data.user_nick || state.liveBjid;
+        state.liveBroadStartText = startText;
+        state.liveBroadStartEpochMs = startEpoch;
+        if (data.user_id && Number.isFinite(startEpoch)) {
+          var session = data.user_id + "/" + (data.broad_no || startText);
+          var title = String(data.broad_title || "").trim();
+          if (title && (forceTitle || titleSession !== session || !state.manualTitle || state.manualTitle === lastAutoTitle)) {
+            state.manualTitle = title;
+            elements.manualTitleInput.value = title;
+          }
+          titleSession = session;
+          lastAutoTitle = title;
+          state.liveMode = true;
+          renderLiveStatus();
+          updateTimerDisplay();
+          saveState();
+          setStatus("라이브 연동 완료", "success");
+        } else {
+          resetOfflineState();
+          renderLiveStatus();
+          updateTimerDisplay();
+          saveState();
+          setStatus("현재 방송중이 아닙니다", "info", 2500);
+        }
+      }
+      function requestLiveStatus(forceTitle) {
+        updateInputsState();
+        cleanupJsonpScript();
+        var bjid = state.liveBjid;
+        var callbackName = JSONP_CALLBACK_NAME + "_" + (++requestSequence);
+        var scriptId = "jsonp-" + requestSequence;
+        state.jsonpScriptId = scriptId;
+        window[callbackName] = function (payload) {
+          if (state.jsonpScriptId !== scriptId || state.liveBjid !== bjid) return;
+          handleLiveStationResponse(payload, forceTitle);
+        };
+        var script = document.createElement("script");
+        script.id = scriptId;
+        script.src = LIVE_API_URL + "&szKeyword=" + encodeURIComponent(bjid) + "&callback=" + callbackName;
+        script.onload = function () {
+          delete window[callbackName];
+          if (state.jsonpScriptId === scriptId) cleanupJsonpScript();
+        };
+        script.onerror = function () {
+          delete window[callbackName];
+          if (state.jsonpScriptId !== scriptId || state.liveBjid !== bjid) return;
+          cleanupJsonpScript();
+          resetOfflineState();
+          renderLiveStatus();
+          updateTimerDisplay();
+          saveState();
+          setStatus("SOOP 라이브 정보를 불러오지 못했습니다", "error", 2500);
+        };
+        document.body.appendChild(script);
+      }
+      function startLiveTracking() {
+        requestLiveStatus(true);
+        stopLivePolling();
+        state.livePollingIntervalId = window.setInterval(function () {
+          requestLiveStatus();
+        }, 60000);
+      }
+      function appendLine(line) {
+        var current = elements.memoOutput.value.replace(/\s+$/, "");
+        elements.memoOutput.value = current ? current + "\n" + line : line;
+        elements.memoOutput.scrollTop = elements.memoOutput.scrollHeight;
+        updateMemoState();
+      }
+      function addMemoWithTimestamp() {
+        if (!state.liveMode || !state.liveBroadStartEpochMs) {
+          setStatus("현재 방송중이 아닙니다", "error", 2000);
+          return;
+        }
+        var memo = elements.quickMemoInput.value.trim();
+        var timeText = formatTime(getLiveElapsedSeconds());
+        var line = memo ? "[" + timeText + "] " + memo : "[" + timeText + "]";
+        appendLine(line);
+        elements.quickMemoInput.value = "";
+        elements.quickMemoInput.focus();
+        saveState();
+        setStatus("메모 추가 완료", "success");
+      }
+      function buildExportText() {
+        var header = state.manualTitle || (state.liveMode ? (state.liveUserNick + " 방송") : "현재 방송중이 아닙니다");
+        var body = elements.memoOutput.value.trim();
+        if (header && body) return header + "\n\n" + body;
+        return header || body;
+      }
+      async function copyAll() {
+        var text = buildExportText();
+        if (!text) {
+          setStatus("복사할 내용이 없습니다", "error");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("복사 완료", "success");
+        } catch (error) {
+          console.error(error);
+          setStatus("복사 실패", "error");
+        }
+      }
+      function downloadTxt() {
+        var text = buildExportText();
+        if (!text) {
+          setStatus("저장할 내용이 없습니다", "error");
+          return;
+        }
+        var filenameBase = state.manualTitle || "커맨더지코_방송_좌표";
+        var safeFilename = filenameBase.replace(/[\\/:*?"<>|]/g, "_");
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = safeFilename + ".txt";
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatus("TXT 저장 완료", "success");
+      }
+      function deleteLastLine() {
+        var lines = elements.memoOutput.value.split("\n");
+        var filtered = lines.filter(function (line, index) { return !(index === lines.length - 1 && line === ""); });
+        if (filtered.length === 0 || (filtered.length === 1 && filtered[0] === "")) {
+          setStatus("삭제할 줄이 없습니다", "error");
+          return;
+        }
+        filtered.pop();
+        elements.memoOutput.value = filtered.join("\n").replace(/^\n+|\n+$/g, "");
+        updateMemoState();
+        setStatus("마지막 줄 삭제 완료", "success");
+      }
+      function clearAll() {
+        if (!window.confirm("전체 데이터를 초기화할까요?\n메모와 라이브 연동 상태가 모두 지워집니다.")) return;
+        stopLivePolling();
+        cleanupJsonpScript();
+        state.memoText = "";
+        state.liveBjid = "no3miggi";
+        state.liveMode = false;
+        state.liveUserNick = "커맨더지코";
+        state.liveBroadStartText = "";
+        state.liveBroadStartEpochMs = null;
+        state.manualTitle = "";
+        elements.quickMemoInput.value = "";
+        syncFieldsFromState();
+        saveState();
+        setStatus("전체 초기화 완료", "success");
+      }
+      function startUiTicker() {
+        if (state.uiTimerIntervalId !== null) clearInterval(state.uiTimerIntervalId);
+        state.uiTimerIntervalId = window.setInterval(function () { updateTimerDisplay(); }, 1000);
+      }
+      function initEvents() {
+        [elements.liveBjidInput, elements.manualTitleInput, elements.quickMemoInput].forEach(selectAllOnFocus);
+        elements.liveBjidInput.addEventListener("input", updateInputsState);
+        elements.manualTitleInput.addEventListener("input", updateInputsState);
+        elements.memoOutput.addEventListener("input", updateMemoState);
+        elements.syncLiveBtn.addEventListener("click", startLiveTracking);
+        elements.quickMemoInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            addMemoWithTimestamp();
+          }
+        });
+        elements.stampBtn.addEventListener("click", addMemoWithTimestamp);
+        elements.copyBtn.addEventListener("click", copyAll);
+        elements.downloadBtn.addEventListener("click", downloadTxt);
+        elements.deleteLastBtn.addEventListener("click", deleteLastLine);
+        elements.clearMemoBtn.addEventListener("click", function () {
+          elements.quickMemoInput.value = "";
+          elements.quickMemoInput.focus();
+          setStatus("입력창 비우기 완료", "info");
+        });
+        elements.clearAllBtn.addEventListener("click", clearAll);
+      }
+      function initialize() {
+        loadState();
+        syncFieldsFromState();
+        initEvents();
+        startUiTicker();
+        window.addEventListener("focus", updateTimerDisplay);
+        document.addEventListener("visibilitychange", updateTimerDisplay);
+        elements.quickMemoInput.focus();
+      }
+      initialize();
+    })();
+  </script>
+</body>
+</html>
