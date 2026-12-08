@@ -378,6 +378,7 @@
       var state = {
         bjId: "no3miggi",
         liveTitle: "",
+        memoTitle: "",
         liveUserNick: "커맨더지코",
         liveMode: false,
         broadStartText: "",
@@ -447,6 +448,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           bjId: state.bjId,
           liveTitle: state.liveTitle,
+          memoTitle: state.memoTitle,
           liveUserNick: state.liveUserNick,
           liveMode: state.liveMode,
           broadStartText: state.broadStartText,
@@ -470,6 +472,7 @@
           state.broadStartEpochMs = Number.isFinite(saved.broadStartEpochMs) ? saved.broadStartEpochMs : null;
           state.memoStartedAtText = typeof saved.memoStartedAtText === "string" ? saved.memoStartedAtText : "";
           state.resultText = typeof saved.resultText === "string" ? saved.resultText : "";
+          state.memoTitle = typeof saved.memoTitle === "string" ? saved.memoTitle : (state.resultText ? state.liveTitle : "");
           state.noteText = typeof saved.noteText === "string" ? saved.noteText : "";
         } catch (error) {
           console.error("저장 데이터 로드 실패", error);
@@ -602,6 +605,7 @@
       }
 
       function ensureMemoStartedAt() {
+        if (!elements.resultOutput.value.trim() || !state.memoTitle) state.memoTitle = state.liveTitle;
         if (state.memoStartedAtText) return;
         state.memoStartedAtText = formatDateTimeForHeader(new Date());
       }
@@ -639,6 +643,8 @@
       async function shareAll() {
         var text = elements.resultOutput.value.trim();
         if (!text) return setFeedback("공유할 좌표가 없습니다", "error");
+        var title = (state.memoTitle || state.liveTitle || "").trim();
+        if (title) text = title + "\n\n" + text;
         if (navigator.share) {
           try {
             await navigator.share({ text: text });
@@ -714,6 +720,7 @@
         state.broadStartText = "";
         state.broadStartEpochMs = null;
         state.memoStartedAtText = "";
+        state.memoTitle = "";
         state.resultText = "";
         state.noteText = "";
         syncInputsFromState();
