@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>커맨더지코 방송 좌표 모바일 1.0</title>
+  <meta name="apple-mobile-web-app-title" content="지코 좌표">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181c22;
+      --panel-2: #20252d;
+      --line: #323845;
+      --text: #f3f5f8;
+      --muted: #9ba6b8;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top, rgba(37, 99, 235, 0.18), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    body {
+      padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(24, 28, 34, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 22px 18px 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .section {
+      padding: 16px 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #12161b;
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6f7a8b;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sync-btn {
+      flex: 0 0 auto;
+      height: 46px;
+      padding: 0 16px;
+      background: #0f766e;
+    }
+
+    .sync-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-box {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pill.live {
+      background: rgba(22, 163, 74, 0.18);
+      color: #8ef0b0;
+    }
+
+    .pill.offline {
+      background: rgba(220, 38, 38, 0.18);
+      color: #ffb1b1;
+    }
+
+    .status-text,
+    .title-text {
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .timer-wrap {
+      padding: 18px;
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+      color: #dbeafe;
+    }
+
+    .timer-help {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stamp-zone {
+      padding: 4px 18px 20px;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+    }
+
+    .stamp-button {
+      width: min(72vw, 270px);
+      height: min(72vw, 270px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), transparent 32%),
+        linear-gradient(180deg, #3b82f6, #1d4ed8);
+      box-shadow:
+        inset 0 8px 18px rgba(255, 255, 255, 0.14),
+        0 22px 42px rgba(29, 78, 216, 0.38);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .stamp-button:active {
+      transform: scale(0.97);
+    }
+
+    .stamp-main {
+      display: block;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .stamp-sub {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.92;
+      line-height: 1.4;
+    }
+
+    .small-input {
+      width: 100%;
+    }
+
+    .small-help {
+      width: 100%;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #12161b;
+      color: var(--text);
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.6;
+      outline: none;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      height: 48px;
+    }
+
+    .copy-btn { background: var(--success); }
+    .last-delete-btn { background: #b45309; }
+    .clear-note-btn { background: #475569; }
+    .reset-btn { background: var(--danger); }
+
+    .feedback {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .feedback.success { color: #8ef0b0; }
+    .feedback.error { color: #ffb1b1; }
+    .feedback.info { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card">
+      <div class="header">
+        <h1 class="title">커맨더지코 방송 좌표 모바일</h1>
+        <a href="./pc.html" style="color:#9ddcff">PC판 열기</a>
+        <div class="subtitle">라이브 연동 후 가운데 버튼을 눌러 좌표를 기록하세요.</div>
+      </div>
+
+      <div class="section">
+        <div class="label">SOOP BJ 아이디</div>
+        <div class="row">
+          <input id="bjIdInput" type="text" value="no3miggi" autocomplete="off" />
+          <button id="syncBtn" type="button" class="sync-btn">라이브 연동</button>
+        </div>
+
+        <div class="status-box">
+          <div><span id="livePill" class="pill offline">방송중 아님</span></div>
+          <div id="liveTitleText" class="title-text">방송 제목: 현재 방송중이 아닙니다</div>
+          <div id="liveStatusText" class="status-text">상태: 라이브 연동을 눌러 방송 시간을 확인하세요.</div>
+        </div>
+      </div>
+
+      <div class="timer-wrap">
+        <div id="timerDisplay" class="timer">00:00:00</div>
+        <div class="timer-help">방송중이면 자동으로 증가합니다</div>
+      </div>
+
+      <div class="stamp-zone">
+        <button id="stampBtn" type="button" class="stamp-button" aria-label="현재 좌표 찍기">
+          <span>
+            <span class="stamp-main">좌표 찍기</span>
+            <span class="stamp-sub">현재 방송 시간 기록</span>
+          </span>
+        </button>
+
+        <input id="noteInput" class="small-input" type="text" placeholder="선택 메모 입력 후 버튼 누르기" autocomplete="off" />
+        <div class="small-help">메모 없이 버튼만 눌러도 `[00:00:00]` 형식으로 추가됩니다.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section" style="border-top: 0;">
+        <div class="label">기록 결과</div>
+        <textarea id="resultOutput" spellcheck="false" placeholder="[00:00:00]&#10;[00:00:12] 오프닝&#10;[00:03:24] 리액션"></textarea>
+
+        <div class="action-grid">
+          <button id="kakaoBtn" type="button" class="action-btn" style="background:#fee500;color:#191919">카톡 나에게 보내기</button>
+          <button id="copyBtn" type="button" class="action-btn copy-btn">전체 복사</button>
+          <button id="shareBtn" type="button" class="action-btn sync-btn">내보내기 · 공유</button>
+          <button id="deleteLastBtn" type="button" class="action-btn last-delete-btn">마지막 줄 삭제</button>
+          <button id="clearNoteBtn" type="button" class="action-btn clear-note-btn">메모칸 비우기</button>
+          <button id="resetBtn" type="button" class="action-btn reset-btn">전체 초기화</button>
+        </div>
+
+        <div id="feedbackText" class="feedback"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "commander-zico-mobile-stamp-v1";
+      var LIVE_API_URL = "https://sch.sooplive.co.kr/api.php?m=liveSearch&v=3.0";
+      var JSONP_CALLBACK_NAME = "__mobileSoopStatusCallback";
+      var LIVE_MAX_ELAPSED_SECONDS = 86400;
+
+      var elements = {
+        bjIdInput: document.getElementById("bjIdInput"),
+        syncBtn: document.getElementById("syncBtn"),
+        livePill: document.getElementById("livePill"),
+        liveTitleText: document.getElementById("liveTitleText"),
+        liveStatusText: document.getElementById("liveStatusText"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        stampBtn: document.getElementById("stampBtn"),
+        noteInput: document.getElementById("noteInput"),
+        resultOutput: document.getElementById("resultOutput"),
+        copyBtn: document.getElementById("copyBtn"),
+        deleteLastBtn: document.getElementById("deleteLastBtn"),
+        clearNoteBtn: document.getElementById("clearNoteBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        feedbackText: document.getElementById("feedbackText")
+      };
+
+      var state = {
+        bjId: "no3miggi",
+        liveTitle: "",
+        liveUserNick: "커맨더지코",
+        liveMode: false,
+        broadStartText: "",
+        broadStartEpochMs: null,
+        memoStartedAtText: "",
+        resultText: "",
+        noteText: "",
+        pollingId: null,
+        timerId: null,
+        jsonpScriptId: null
+      };
+
+      function pad2(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function formatTime(totalSeconds) {
+        var safe = Math.max(0, Math.floor(totalSeconds || 0));
+        var hh = Math.floor(safe / 3600);
+        var mm = Math.floor((safe % 3600) / 60);
+        var ss = safe % 60;
+        return pad2(hh) + ":" + pad2(mm) + ":" + pad2(ss);
+      }
+
+      function parseKstDateTime(text) {
+        if (!text) return null;
+        var match = text.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+        if (!match) return null;
+        return Date.parse(match[1] + "-" + match[2] + "-" + match[3] + "T" + match[4] + ":" + match[5] + ":" + match[6] + "+09:00");
+      }
+
+      function isLikelyLive(startEpochMs) {
+        if (!startEpochMs) return false;
+        var elapsed = Math.floor((Date.now() - startEpochMs) / 1000);
+        return elapsed >= 0 && elapsed <= LIVE_MAX_ELAPSED_SECONDS;
+      }
+
+      function getElapsedSeconds() {
+        if (!state.liveMode || !state.broadStartEpochMs) return 0;
+        return Math.max(0, Math.floor((Date.now() - state.broadStartEpochMs) / 1000));
+      }
+
+      function setFeedback(message, type, duration) {
+        type = type || "info";
+        duration = duration === undefined ? 1500 : duration;
+        elements.feedbackText.textContent = message;
+        elements.feedbackText.className = "feedback " + type;
+        clearTimeout(setFeedback.timerId);
+        if (duration > 0) {
+          setFeedback.timerId = window.setTimeout(function () {
+            elements.feedbackText.textContent = "";
+            elements.feedbackText.className = "feedback";
+          }, duration);
+        }
+      }
+
+      function formatDateTimeForHeader(date) {
+        return date.getFullYear() + "-" +
+          pad2(date.getMonth() + 1) + "-" +
+          pad2(date.getDate()) + " " +
+          pad2(date.getHours()) + ":" +
+          pad2(date.getMinutes()) + ":" +
+          pad2(date.getSeconds());
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bjId: state.bjId,
+          liveTitle: state.liveTitle,
+          liveUserNick: state.liveUserNick,
+          liveMode: state.liveMode,
+          broadStartText: state.broadStartText,
+          broadStartEpochMs: state.broadStartEpochMs,
+          memoStartedAtText: state.memoStartedAtText,
+          resultText: state.resultText,
+          noteText: state.noteText
+        }));
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          state.bjId = typeof saved.bjId === "string" && saved.bjId.trim() ? saved.bjId : "no3miggi";
+          state.liveTitle = typeof saved.liveTitle === "string" ? saved.liveTitle : "";
+          state.liveUserNick = typeof saved.liveUserNick === "string" && saved.liveUserNick.trim() ? saved.liveUserNick : "커맨더지코";
+          state.liveMode = Boolean(saved.liveMode);
+          state.broadStartText = typeof saved.broadStartText === "string" ? saved.broadStartText : "";
+          state.broadStartEpochMs = Number.isFinite(saved.broadStartEpochMs) ? saved.broadStartEpochMs : null;
+          state.memoStartedAtText = typeof saved.memoStartedAtText === "string" ? saved.memoStartedAtText : "";
+          state.resultText = typeof saved.resultText === "string" ? saved.resultText : "";
+          state.noteText = typeof saved.noteText === "string" ? saved.noteText : "";
+        } catch (error) {
+          console.error("저장 데이터 로드 실패", error);
+        }
+      }
+
+      function syncInputsFromState() {
+        elements.bjIdInput.value = state.bjId;
+        elements.noteInput.value = state.noteText;
+        elements.resultOutput.value = state.resultText;
+        renderLiveState();
+        updateTimerDisplay();
+      }
+
+      function updateTimerDisplay() {
+        elements.timerDisplay.textContent = formatTime(getElapsedSeconds());
+      }
+
+      function renderLiveState() {
+        if (state.liveMode && state.broadStartEpochMs) {
+          elements.livePill.textContent = "방송중";
+          elements.livePill.className = "pill live";
+          elements.liveTitleText.textContent = "방송 제목: " + (state.liveTitle || (state.liveUserNick + " 방송"));
+          elements.liveStatusText.textContent = "상태: 현재 방송 시간을 자동 추적 중입니다.";
+        } else {
+          elements.livePill.textContent = "방송중 아님";
+          elements.livePill.className = "pill offline";
+          elements.liveTitleText.textContent = "방송 제목: 현재 방송중이 아닙니다";
+          elements.liveStatusText.textContent = "상태: 현재 방송중이 아니거나 시간을 불러오지 못했습니다.";
+        }
+      }
+
+      function stopPolling() {
+        if (state.pollingId !== null) {
+          clearInterval(state.pollingId);
+          state.pollingId = null;
+        }
+      }
+
+      function cleanupJsonpScript() {
+        if (!state.jsonpScriptId) return;
+        var script = document.getElementById(state.jsonpScriptId);
+        if (script) script.remove();
+        state.jsonpScriptId = null;
+      }
+
+      function resetOfflineState() {
+        state.liveMode = false;
+        state.liveTitle = "";
+        state.broadStartText = "";
+        state.broadStartEpochMs = null;
+      }
+
+      function handleLiveResponse(payload) {
+        if (!payload || String(payload.RESULT) !== "1" || !Array.isArray(payload.REAL_BROAD)) {
+          resetOfflineState();
+          renderLiveState();
+          updateTimerDisplay();
+          saveState();
+          setFeedback("라이브 정보를 확인하지 못했습니다", "error", 2200);
+          return;
+        }
+
+        var data = payload.REAL_BROAD.find(function (row) {
+          return row && String(row.user_id).toLowerCase() === state.bjId.toLowerCase();
+        }) || {};
+        var startText = typeof data.broad_start === "string" ? data.broad_start : "";
+        var startEpochMs = parseKstDateTime(startText);
+
+        state.liveUserNick = data.user_nick || state.liveUserNick || "커맨더지코";
+        state.liveTitle = data.broad_title || "";
+        state.broadStartText = startText;
+        state.broadStartEpochMs = startEpochMs;
+
+        if (data.user_id && Number.isFinite(startEpochMs)) {
+          state.liveMode = true;
+          renderLiveState();
+          updateTimerDisplay();
+          saveState();
+          setFeedback("라이브 연동 완료", "success");
+        } else {
+          resetOfflineState();
+          renderLiveState();
+          updateTimerDisplay();
+          saveState();
+          setFeedback("현재 방송중이 아닙니다", "info", 2200);
+        }
+      }
+
+      function requestLiveStatus() {
+        state.bjId = elements.bjIdInput.value.trim() || "no3miggi";
+        saveState();
+        cleanupJsonpScript();
+
+        var scriptId = "soop-mobile-jsonp-" + Date.now();
+        state.jsonpScriptId = scriptId;
+
+        window[JSONP_CALLBACK_NAME] = function (payload) {
+          cleanupJsonpScript();
+          handleLiveResponse(payload);
+        };
+
+        var script = document.createElement("script");
+        script.id = scriptId;
+        script.src = LIVE_API_URL + "&szKeyword=" + encodeURIComponent(state.bjId) + "&callback=" + encodeURIComponent(JSONP_CALLBACK_NAME);
+        script.onerror = function () {
+          cleanupJsonpScript();
+          resetOfflineState();
+          renderLiveState();
+          updateTimerDisplay();
+          saveState();
+          setFeedback("SOOP 정보를 불러오지 못했습니다", "error", 2200);
+        };
+
+        document.body.appendChild(script);
+      }
+
+      function startLiveTracking() {
+        requestLiveStatus();
+        stopPolling();
+        state.pollingId = window.setInterval(requestLiveStatus, 60000);
+      }
+
+      function appendLine(line) {
+        var current = elements.resultOutput.value.replace(/\s+$/, "");
+        elements.resultOutput.value = current ? current + "\n" + line : line;
+        elements.resultOutput.scrollTop = elements.resultOutput.scrollHeight;
+        state.resultText = elements.resultOutput.value;
+        saveState();
+      }
+
+      function ensureMemoStartedAt() {
+        if (state.memoStartedAtText) return;
+        state.memoStartedAtText = formatDateTimeForHeader(new Date());
+      }
+
+      function buildCopyText() {
+        var body = elements.resultOutput.value.trim();
+        if (!body) return "";
+        if (!state.memoStartedAtText) return body;
+        return "메모 시작 시간: " + state.memoStartedAtText + "\n\n" + body;
+      }
+
+      function stampCurrentTime() {
+        if (!state.liveMode || !state.broadStartEpochMs) {
+          setFeedback("먼저 라이브 연동을 해주세요", "error", 2000);
+          return;
+        }
+
+        var currentTime = formatTime(getElapsedSeconds());
+        var note = elements.noteInput.value.trim();
+        var line = note ? "[" + currentTime + "] " + note : "[" + currentTime + "]";
+
+        ensureMemoStartedAt();
+        appendLine(line);
+        elements.noteInput.value = "";
+        state.noteText = "";
+        saveState();
+        if (navigator.vibrate) navigator.vibrate(20);
+        setFeedback("좌표가 추가됐습니다", "success");
+      }
+
+      async function shareAll() {
+        var text = buildCopyText();
+        if (!text) return setFeedback("공유할 좌표가 없습니다", "error");
+        if (navigator.share) {
+          try {
+            await navigator.share({ text: text });
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") return;
+          }
+        }
+        var url = URL.createObjectURL(new Blob(["\uFEFF", text], {type:"text/plain;charset=utf-8"}));
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "방송좌표-" + new Date().toISOString().slice(0, 10) + ".txt";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        setFeedback("다운로드한 TXT를 열고 공유 버튼을 누르세요", "success", 5000);
+      }
+      async function copyAll() {
+        var text = buildCopyText();
+        if (!text) {
+          setFeedback("복사할 내용이 없습니다", "error");
+          return;
+        }
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(text);
+          else {
+            var field = document.createElement("textarea");
+            field.value = text;
+            document.body.appendChild(field);
+            field.select();
+            field.setSelectionRange(0, text.length);
+            try {
+              if (!document.execCommand("copy")) throw new Error("copy unavailable");
+            } finally { field.remove(); }
+          }
+          setFeedback("전체 복사 완료", "success");
+          return true;
+        } catch (error) {
+          console.error(error);
+          setFeedback("복사에 실패했습니다", "error");
+        }
+      }
+
+      async function sendToMyKakao() {
+        if (await copyAll()) {
+          setFeedback("좌표 복사 완료 · 카카오톡의 나와의 채팅에 붙여넣으세요", "success", 8000);
+          window.location.href = "kakaotalk://launch";
+        }
+      }
+
+      function deleteLastLine() {
+        var text = elements.resultOutput.value.replace(/\n+$/, "");
+        if (!text) {
+          setFeedback("삭제할 줄이 없습니다", "error");
+          return;
+        }
+        var lines = text.split("\n");
+        lines.pop();
+        elements.resultOutput.value = lines.join("\n");
+        state.resultText = elements.resultOutput.value;
+        saveState();
+        setFeedback("마지막 줄 삭제 완료", "success");
+      }
+
+      function clearNote() {
+        elements.noteInput.value = "";
+        state.noteText = "";
+        saveState();
+        elements.noteInput.focus();
+        setFeedback("메모칸을 비웠습니다", "info");
+      }
+
+      function resetAll() {
+        if (!window.confirm("전체 기록을 초기화할까요?")) return;
+        stopPolling();
+        state.bjId = "no3miggi";
+        state.liveTitle = "";
+        state.liveUserNick = "커맨더지코";
+        state.liveMode = false;
+        state.broadStartText = "";
+        state.broadStartEpochMs = null;
+        state.memoStartedAtText = "";
+        state.resultText = "";
+        state.noteText = "";
+        syncInputsFromState();
+        saveState();
+        setFeedback("전체 초기화 완료", "success");
+      }
+
+      function bindEvents() {
+        elements.bjIdInput.addEventListener("input", function () {
+          state.bjId = elements.bjIdInput.value.trim() || "no3miggi";
+          saveState();
+        });
+
+        elements.noteInput.addEventListener("input", function () {
+          state.noteText = elements.noteInput.value;
+          saveState();
+        });
+
+        elements.noteInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            stampCurrentTime();
+          }
+        });
+
+        elements.resultOutput.addEventListener("input", function () {
+          state.resultText = elements.resultOutput.value;
+          saveState();
+        });
+
+        elements.syncBtn.addEventListener("click", startLiveTracking);
+        elements.stampBtn.addEventListener("click", stampCurrentTime);
+        elements.copyBtn.addEventListener("click", copyAll);
+        document.getElementById("kakaoBtn").addEventListener("click", sendToMyKakao);
+        document.getElementById("shareBtn").addEventListener("click", shareAll);
+        elements.deleteLastBtn.addEventListener("click", deleteLastLine);
+        elements.clearNoteBtn.addEventListener("click", clearNote);
+        elements.resetBtn.addEventListener("click", resetAll);
+      }
+
+      function startTimer() {
+        if (state.timerId !== null) clearInterval(state.timerId);
+        state.timerId = window.setInterval(updateTimerDisplay, 1000);
+      }
+
+      function initialize() {
+        loadState();
+        syncInputsFromState();
+        bindEvents();
+        startTimer();
+        window.addEventListener("focus", updateTimerDisplay);
+        document.addEventListener("visibilitychange", updateTimerDisplay);
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>
